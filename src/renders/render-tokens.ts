@@ -1,4 +1,5 @@
 import { ExternalHyperlink, FootnoteReferenceRun, ImageRun, ParagraphChild, TextRun } from 'docx'
+import { decodeHTMLStrict } from 'entities'
 
 import { MarkdownDocx } from '../MarkdownDocx'
 import { classes } from '../styles'
@@ -21,6 +22,15 @@ export function renderTokens(render: MarkdownDocx, tokens: IInlineToken[], attr:
   }
 
   return children
+}
+
+function decodeCharacterReferences(text: string): string {
+  // CommonMark limits decimal references to 7 digits and hexadecimal ones to 6.
+  return text.replace(/&(?:#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z][a-zA-Z0-9]*);/g, reference => {
+    const value = decodeHTMLStrict(reference)
+    // These characters cannot appear in the XML inside a DOCX file.
+    return /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/.test(value) ? '\uFFFD' : value
+  })
 }
 
 function flatInlineToken(render: MarkdownDocx, token: IInlineToken, attr: ITextAttr): ParagraphChild | ParagraphChild[] | false | null {
@@ -75,7 +85,7 @@ function flatInlineToken(render: MarkdownDocx, token: IInlineToken, attr: ITextA
       if (token.tokens?.length) {
         return renderTokens(render, token.tokens as IInlineToken[], attr)
       }
-      return renderText(render, token.text, attr)
+      return renderText(render, decodeCharacterReferences(token.text), attr)
     case 'image':
       return renderImage(render, token, attr)
     default:

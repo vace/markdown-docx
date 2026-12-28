@@ -159,6 +159,25 @@ Duplicated footnote reference[^second].
 [^second]: Footnote text.`)).toMatchSnapshot()
   })
 
+  it('decodes character references once in ordinary and formatted text', async () => {
+    const text = await renderTest('&copy; 2024 Tom &amp; Jerry, 3 &lt; 4, &#x41; **&#65;** &amp;copy;')
+    expect(text).toContain('© 2024 Tom & Jerry, 3 < 4, A')
+    expect(text).toContain('>A</TextRun>')
+    expect(text).toContain('&copy;')
+  })
+
+  it('preserves code, escapes and incomplete character references', async () => {
+    const text = await renderTest('`&copy;` \\&copy; &copy &unknown;')
+    expect(text).toContain('>&copy;</TextRun>')
+    expect(text).toContain('&copy &unknown;')
+    expect(text).not.toContain('©')
+  })
+
+  it('limits numeric references and keeps invalid XML characters out of runs', async () => {
+    const text = await renderTest('&#00000065; &#x0000041; &#0; &#1; &#xFFFF;')
+    expect(text).toContain('&#00000065; &#x0000041; � � �')
+  })
+
   it('render escape', async () => {
     expect(await renderTest(`\\*literal asterisks\\*`)).toMatchSnapshot()
   })
