@@ -14,6 +14,9 @@ importers:
       docx:
         specifier: ^9.5.1
         version: 9.5.1
+      entities:
+        specifier: ^6.0.1
+        version: 6.0.1
       fast-xml-parser:
         specifier: ^5.3.0
         version: 5.3.0
@@ -575,6 +578,10 @@ packages:
   empathic@2.0.0:
     resolution: {integrity: sha512-i6UzDscO/XfAcNYD75CfICkmfLedpyPDdozrLMmQc5ORaQcdMoc21OnlEylMIqI7U8eniKrPMxxtj8k0vhmJhA==}
     engines: {node: '>=14'}
+
+  entities@6.0.1:
+    resolution: {integrity: sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g==}
+    engines: {node: '>=0.12'}
 
   es-module-lexer@1.6.0:
     resolution: {integrity: sha512-qqnD1yMU6tk/jnaMosogGySTZP8YtUgAffA9nMN+E/rjxcfRQ6IEk7IiozUjgxKoFHBGjTLnrHB/YC45r/59EQ==}
@@ -1376,6 +1383,8 @@ snapshots:
   dts-resolver@2.1.2: {}
 
   empathic@2.0.0: {}
+
+  entities@6.0.1: {}
 
   es-module-lexer@1.6.0: {}
 
