@@ -5,16 +5,27 @@ Supports single file and batch conversion.
 """
 
 import argparse
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+
+def npx_command():
+    """Run npm's Windows entry point without passing paths through cmd.exe."""
+    npx = shutil.which("npx")
+    if npx and npx.lower().endswith(".cmd"):
+        cli = Path(npx).parent / "node_modules/npm/bin/npx-cli.js"
+        if cli.is_file():
+            return ["node", str(cli)]
+    return ["npx"]
 
 
 def check_npx_available():
     """Check if npx is available in the system."""
     try:
         subprocess.run(
-            ["npx", "--version"],
+            [*npx_command(), "--version"],
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -58,9 +69,9 @@ def convert_markdown_to_docx(input_file, output_file=None):
 
     # Run conversion
     try:
-        result = subprocess.run(
+        subprocess.run(
             [
-                "npx",
+                *npx_command(),
                 "markdown-docx",
                 "-i",
                 str(input_path),
@@ -68,8 +79,10 @@ def convert_markdown_to_docx(input_file, output_file=None):
                 str(output_path),
             ],
             check=True,
-            capture_output=True,
-            text=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            encoding="utf-8",
+            errors="replace",
         )
         return True, str(output_path), None
     except subprocess.CalledProcessError as e:
@@ -180,4 +193,9 @@ def main():
 
 
 if __name__ == "__main__":
+    # Redirected streams on Windows may use a legacy code page.
+    if sys.platform == "win32":
+        for stream in (sys.stdout, sys.stderr):
+            if not stream.isatty():
+                stream.reconfigure(encoding="utf-8")
     main()
